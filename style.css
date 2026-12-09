@@ -646,8 +646,7 @@ input[type="number"]:focus {
   display: none;
 }
 
-.grid.zhuyin-box .zhuyin-syllable,
-.grid.zhuyin-box .cell.polyphonic .zhuyin::before {
+.grid.zhuyin-box .zhuyin-syllable {
   visibility: hidden;
 }
 

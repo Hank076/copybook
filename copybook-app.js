@@ -368,7 +368,7 @@ function gridClassNameFor({ gridStyle, inkMode, zhuyinMode }) {
   return `grid ${gridStyle} ${inkMode} zhuyin-${zhuyinMode}`;
 }
 
-function buildCells(practiceChars, layoutCells) {
+function buildCells(practiceChars, layoutCells, canPickReading) {
   return layoutCells.map((item) => {
     if (!item) return createPracticeCell();
 
@@ -380,7 +380,12 @@ function buildCells(practiceChars, layoutCells) {
     const readings = appState.zhuyinReadingsByChar.get(char) || [];
     const reading = selectedReadingFor(char, contextKey);
 
-    return createCell(char, contextKey, reading, readings.length > 1);
+    return createCell(
+      char,
+      contextKey,
+      reading,
+      canPickReading && readings.length > 1,
+    );
   });
 }
 
@@ -413,6 +418,7 @@ function render() {
     preferredRows,
     fillMode,
     showZhuyin,
+    zhuyinMode,
   } = settings;
   const rowsPerPage = maxRowsPerPage(columns, showZhuyin);
   const { cells: layoutCells, totalRows } = layoutPracticeCells(
@@ -424,7 +430,8 @@ function render() {
       fillMode,
     },
   );
-  const cells = buildCells(practiceChars, layoutCells);
+  // 只有顯示注音時才能選音；留白與不顯示模式看不到讀音，選了也沒有效果。
+  const cells = buildCells(practiceChars, layoutCells, zhuyinMode === "show");
 
   syncControlValues(settings);
   renderPages({
@@ -512,7 +519,7 @@ function bindEvents() {
 }
 
 function handleGridClick(event) {
-  const cell = event.target.closest(".cell");
+  const cell = event.target.closest(".cell.polyphonic");
 
   if (!cell) return;
 
@@ -522,7 +529,7 @@ function handleGridClick(event) {
 function handleGridKeydown(event) {
   if (event.key !== "Enter" && event.key !== " ") return;
 
-  const cell = event.target.closest(".cell");
+  const cell = event.target.closest(".cell.polyphonic");
 
   if (!cell) return;
 
