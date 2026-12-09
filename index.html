@@ -196,12 +196,23 @@
             </div>
           </fieldset>
 
-          <div class="switch-row">
-            <label class="switch">
-              <input id="zhuyinToggle" type="checkbox" checked>
-              <span>顯示注音</span>
-            </label>
-          </div>
+          <fieldset>
+            <legend>注音</legend>
+            <div class="segmented zhuyin-modes">
+              <label>
+                <input type="radio" name="zhuyin" value="show" checked>
+                <span>顯示</span>
+              </label>
+              <label>
+                <input type="radio" name="zhuyin" value="box">
+                <span>留白</span>
+              </label>
+              <label>
+                <input type="radio" name="zhuyin" value="none">
+                <span>不顯示</span>
+              </label>
+            </div>
+          </fieldset>
 
           <div class="control-grid">
             <label class="field">

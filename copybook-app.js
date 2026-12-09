@@ -37,7 +37,6 @@ const dom = {
   repeatCount: document.querySelector("#repeatCount"),
   columnCount: document.querySelector("#columnCount"),
   rowCount: document.querySelector("#rowCount"),
-  zhuyinToggle: document.querySelector("#zhuyinToggle"),
   ignoreLineBreaksToggle: document.querySelector("#ignoreLineBreaksToggle"),
   ignorePunctuationToggle: document.querySelector("#ignorePunctuationToggle"),
   printButton: document.querySelector("#printButton"),
@@ -354,7 +353,8 @@ function readRenderSettings() {
     preferredRows: clampNumber(dom.rowCount, 8, 18, 11),
     gridStyle: selectedValue("grid"),
     inkMode: selectedValue("ink"),
-    showZhuyin: dom.zhuyinToggle.checked,
+    zhuyinMode: selectedValue("zhuyin"),
+    showZhuyin: selectedValue("zhuyin") !== "none",
     fillMode,
     fillPage: fillMode !== "none",
   };
@@ -373,8 +373,8 @@ function syncControlValues({ repeat, columns, preferredRows, fillPage }) {
   }
 }
 
-function gridClassNameFor({ gridStyle, inkMode, showZhuyin }) {
-  return `grid ${gridStyle} ${inkMode}${showZhuyin ? "" : " no-zhuyin"}`;
+function gridClassNameFor({ gridStyle, inkMode, zhuyinMode }) {
+  return `grid ${gridStyle} ${inkMode} zhuyin-${zhuyinMode}`;
 }
 
 function buildCells(practiceChars, layoutCells) {
@@ -475,11 +475,10 @@ function scheduleRender() {
 function bindEvents() {
   const numberInputs = [dom.repeatCount, dom.columnCount, dom.rowCount];
   const choiceControls = [
-    dom.zhuyinToggle,
     dom.ignoreLineBreaksToggle,
     dom.ignorePunctuationToggle,
     ...document.querySelectorAll(
-      'input[name="grid"], input[name="ink"], input[name="fill"]',
+      'input[name="grid"], input[name="ink"], input[name="fill"], input[name="zhuyin"]',
     ),
   ];
 
@@ -505,7 +504,7 @@ function bindEvents() {
     trackEvent("print_button_click", {
       grid_style: settings.gridStyle,
       font_style: settings.inkMode,
-      show_zhuyin: settings.showZhuyin,
+      zhuyin_mode: settings.zhuyinMode,
       fill_page: settings.fillMode,
       ignore_line_breaks: dom.ignoreLineBreaksToggle.checked,
       ignore_punctuation: dom.ignorePunctuationToggle.checked,

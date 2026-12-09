@@ -243,6 +243,10 @@ input[type="number"]:focus {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.segmented.zhuyin-modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .segmented label {
   position: relative;
   min-width: 0;
@@ -634,12 +638,17 @@ input[type="number"]:focus {
   display: none;
 }
 
-.grid.no-zhuyin .cell {
+.grid.zhuyin-none .cell {
   grid-template-columns: 1fr 0;
 }
 
-.grid.no-zhuyin .zhuyin {
+.grid.zhuyin-none .zhuyin {
   display: none;
+}
+
+.grid.zhuyin-box .zhuyin-syllable,
+.grid.zhuyin-box .cell.polyphonic .zhuyin::before {
+  visibility: hidden;
 }
 
 .reading-dialog {
