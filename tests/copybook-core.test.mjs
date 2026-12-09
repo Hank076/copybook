@@ -220,7 +220,7 @@ test("layoutPracticeCells repeats the whole block leftward when filling left", (
   ]);
 });
 
-test("layoutPracticeCells repeats the whole block downward when filling down", () => {
+test("layoutPracticeCells repeats each column down to the bottom when filling down", () => {
   const { cells } = layoutPracticeCells(poemTokens, {
     columns: 3,
     preferredRows: 11,
@@ -229,13 +229,13 @@ test("layoutPracticeCells repeats the whole block downward when filling down", (
   });
 
   assert.deepEqual(columnsOf(cells, 11), [
-    "五隻小狗，五隻小狗，_",
-    "想把貓咪。想把貓咪。_",
+    "五隻小狗，五隻小狗，五",
+    "想把貓咪。想把貓咪。想",
     "___________",
   ]);
 });
 
-test("layoutPracticeCells repeats the block downward across pages", () => {
+test("layoutPracticeCells repeats each column down across pages", () => {
   const { cells, totalRows } = layoutPracticeCells(["一", "二"], {
     columns: 2,
     preferredRows: 5,
@@ -244,5 +244,17 @@ test("layoutPracticeCells repeats the block downward across pages", () => {
   });
 
   assert.equal(totalRows, 5);
-  assert.equal(layoutChars(cells), "一二一___" + "二___");
+  assert.equal(layoutChars(cells), "一二一___" + "二一__");
+});
+
+test("layoutPracticeCells repeats each line in its own column when filling down", () => {
+  const { cells } = layoutPracticeCells(
+    parsePracticeText("一二三\n四五", {
+      ignoreLineBreaks: false,
+      ignorePunctuation: false,
+    }),
+    { columns: 3, preferredRows: 7, rowsPerPage: 10, fillMode: "down" },
+  );
+
+  assert.deepEqual(columnsOf(cells, 7), ["一二三一二三一", "四五四五四五四", "_______"]);
 });

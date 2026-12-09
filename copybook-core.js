@@ -155,8 +155,8 @@
     );
   }
 
-  // 把排好的內容視為一個區塊，向左或向下複製，只放得下完整區塊才複製。
-  function tileBlock(cells, geometry, direction) {
+  // 把排好的內容視為一個區塊，向左複製，只放得下完整區塊才複製。
+  function tileBlockLeft(cells, geometry) {
     const blockCells = [];
     let blockWidth = 0;
     let blockHeight = 0;
@@ -172,23 +172,42 @@
 
     if (blockCells.length === 0) return cells;
 
-    const isLeft = direction === "left";
-    const copies = isLeft
-      ? Math.floor(geometry.columns / blockWidth)
-      : Math.floor(geometry.totalRows / blockHeight);
+    const copies = Math.floor(geometry.columns / blockWidth);
     const tiled = new Array(cells.length).fill(null);
 
     for (let copy = 0; copy < copies; copy += 1) {
       for (const { row, column, item } of blockCells) {
-        const target = isLeft
-          ? { row, column: column + copy * blockWidth }
-          : { row: row + copy * blockHeight, column };
+        const target = { row, column: column + copy * blockWidth };
 
         tiled[cellToPosition(target, geometry)] = item;
       }
     }
 
     return tiled;
+  }
+
+  // 每欄把自己的內容往下循環重複到最後一列，放不下整句時截斷。
+  function repeatColumnsDown(cells, geometry) {
+    const repeated = [...cells];
+
+    for (let column = 0; column < geometry.columns; column += 1) {
+      const positions = [];
+
+      for (let row = 0; row < geometry.totalRows; row += 1) {
+        positions.push(cellToPosition({ row, column }, geometry));
+      }
+
+      const filledLength =
+        positions.findLastIndex((position) => cells[position]) + 1;
+
+      if (filledLength === 0) continue;
+
+      positions.forEach((position, row) => {
+        repeated[position] = cells[positions[row % filledLength]];
+      });
+    }
+
+    return repeated;
   }
 
   function placeTokens(tokens, geometry, { passes, targetCount }) {
@@ -242,7 +261,7 @@
   }
 
   // 依直書順序把內容放進格子，回傳每格內容（空白練習格為 null）與總列數。
-  // fillMode：none 不填滿、page 整句連續填滿、left 向左複製區塊、down 向下複製區塊。
+  // fillMode：none 不填滿、page 整句連續填滿、left 向左複製區塊、down 每欄向下重複到底。
   function layoutPracticeCells(
     tokens,
     {
@@ -297,9 +316,13 @@
       if (position < cellCount) cells[position] = { char, sourceIndex };
     }
 
-    if (fillMode === "left" || fillMode === "down") {
+    if (fillMode === "left") {
+      return { cells: tileBlockLeft(cells, geometryFor(totalRows)), totalRows };
+    }
+
+    if (fillMode === "down") {
       return {
-        cells: tileBlock(cells, geometryFor(totalRows), fillMode),
+        cells: repeatColumnsDown(cells, geometryFor(totalRows)),
         totalRows,
       };
     }
