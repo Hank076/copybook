@@ -98,25 +98,6 @@ test("parsePracticeText keeps punctuation and line breaks when requested", () =>
   );
 });
 
-test("layoutPracticeCells repeats the phrase while preserving source index", () => {
-  const { cells, totalRows } = layoutPracticeCells(["陳", "瑋"], {
-    columns: 2,
-    preferredRows: 2,
-    rowsPerPage: 10,
-    repeatCount: 3,
-  });
-
-  assert.equal(totalRows, 3);
-  assert.deepEqual(cells, [
-    { char: "陳", sourceIndex: 0 },
-    { char: "瑋", sourceIndex: 1 },
-    { char: "陳", sourceIndex: 0 },
-    { char: "瑋", sourceIndex: 1 },
-    { char: "陳", sourceIndex: 0 },
-    { char: "瑋", sourceIndex: 1 },
-  ]);
-});
-
 test("layoutPracticeCells fills every cell when fill is on", () => {
   const { cells } = layoutPracticeCells(["陳", "瑋", "程"], {
     columns: 2,
@@ -156,17 +137,6 @@ test("layoutPracticeCells keeps blank lines for consecutive breaks", () => {
   });
 
   assert.equal(layoutChars(cells), "一___二_");
-});
-
-test("layoutPracticeCells starts each repetition on a new line when breaks are kept", () => {
-  const { cells } = layoutPracticeCells(["一", LINE_BREAK, "二"], {
-    columns: 4,
-    preferredRows: 3,
-    rowsPerPage: 10,
-    repeatCount: 2,
-  });
-
-  assert.equal(layoutChars(cells), "一__二__一__二__");
 });
 
 test("layoutPracticeCells makes columns taller until a long line fits", () => {
@@ -238,7 +208,6 @@ test("layoutPracticeCells repeats the whole block leftward when filling left", (
     columns: 5,
     preferredRows: 7,
     rowsPerPage: 10,
-    repeatCount: 3,
     fillMode: "left",
   });
 

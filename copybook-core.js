@@ -249,7 +249,6 @@
       columns,
       preferredRows,
       rowsPerPage,
-      repeatCount = 1,
       fillMode = "none",
     },
   ) {
@@ -258,11 +257,10 @@
       rowsPerPage,
       totalRows,
     });
-    const passes = fillMode === "none" ? repeatCount : 1;
     const hasLineBreak = tokens.includes(LINE_BREAK);
     let totalRows = preferredRows;
     let placement = placeTokens(tokens, geometryFor(totalRows), {
-      passes,
+      passes: 1,
     });
 
     // 欄高隨總列數改變，需重排到總列數足以容納內容為止。
@@ -281,7 +279,7 @@
           ? Math.ceil(neededRows / rowsPerPage) * rowsPerPage
           : neededRows;
       placement = placeTokens(tokens, geometryFor(totalRows), {
-        passes: repeatCount,
+        passes: 1,
       });
     }
 

@@ -34,7 +34,6 @@ const PX_TO_MM = 25.4 / 96;
 
 const dom = {
   textInput: document.querySelector("#textInput"),
-  repeatCount: document.querySelector("#repeatCount"),
   columnCount: document.querySelector("#columnCount"),
   rowCount: document.querySelector("#rowCount"),
   ignoreLineBreaksToggle: document.querySelector("#ignoreLineBreaksToggle"),
@@ -341,14 +340,11 @@ function readRenderSettings() {
     ignoreLineBreaks: dom.ignoreLineBreaksToggle.checked,
     ignorePunctuation: dom.ignorePunctuationToggle.checked,
   });
-  const repeat = clampNumber(dom.repeatCount, 0, 12, 0);
   const fillMode = selectedValue("fill");
 
   return {
     practiceTokens,
     practiceChars: practiceTokens.filter((token) => token !== LINE_BREAK),
-    repeat,
-    sentenceCount: repeat + 1,
     columns: clampNumber(dom.columnCount, 4, 8, 6),
     preferredRows: clampNumber(dom.rowCount, 8, 18, 11),
     gridStyle: selectedValue("grid"),
@@ -356,15 +352,10 @@ function readRenderSettings() {
     zhuyinMode: selectedValue("zhuyin"),
     showZhuyin: selectedValue("zhuyin") !== "none",
     fillMode,
-    fillPage: fillMode !== "none",
   };
 }
 
-function syncControlValues({ repeat, columns, preferredRows, fillPage }) {
-  if (document.activeElement !== dom.repeatCount) {
-    dom.repeatCount.value = String(repeat);
-  }
-  dom.repeatCount.disabled = fillPage;
+function syncControlValues({ columns, preferredRows }) {
   if (document.activeElement !== dom.columnCount) {
     dom.columnCount.value = String(columns);
   }
@@ -418,7 +409,6 @@ function render() {
   const {
     practiceTokens,
     practiceChars,
-    sentenceCount,
     columns,
     preferredRows,
     fillMode,
@@ -431,7 +421,6 @@ function render() {
       columns,
       preferredRows,
       rowsPerPage,
-      repeatCount: sentenceCount,
       fillMode,
     },
   );
@@ -473,7 +462,7 @@ function scheduleRender() {
 }
 
 function bindEvents() {
-  const numberInputs = [dom.repeatCount, dom.columnCount, dom.rowCount];
+  const numberInputs = [dom.columnCount, dom.rowCount];
   const choiceControls = [
     dom.ignoreLineBreaksToggle,
     dom.ignorePunctuationToggle,
