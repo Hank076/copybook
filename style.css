@@ -17,8 +17,6 @@
   --color-guide-line: oklch(78% 0.012 92);
   --color-status-warning: oklch(43% 0.105 72);
   --font-display: "MOE Edu Kai", serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "Noto Sans TC",
-    "Microsoft JhengHei", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 }
 
@@ -42,7 +40,6 @@ body {
       transparent 34rem
     ),
     var(--color-page-background);
-  font-family: var(--font-body);
   line-height: 1.5;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -599,6 +596,7 @@ input[type="number"]:focus {
   align-items: center;
   min-width: 0;
   color: var(--color-text);
+  font-family: var(--font-display);
 }
 
 .zhuyin-syllable {
