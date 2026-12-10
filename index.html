@@ -83,176 +83,183 @@
     <main class="app-shell">
       <aside class="workspace-panel" aria-label="練字帖設定">
         <header class="brand-panel">
-          <p class="eyebrow">A4 國字字帖</p>
-          <h1>國字標準字體字帖產生器</h1>
-          <p>輸入要練習的國字，調整格線、國字樣式後，即可產生可列印的字帖。</p>
+          <div class="brand-panel__text">
+            <h1>國字標準字體字帖產生器</h1>
+            <p id="status" class="status" role="status">正在載入注音資料...</p>
+          </div>
+          <button
+            class="icon-button"
+            type="button"
+            data-open-about
+            aria-label="關於本站與授權"
+            title="關於本站與授權"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg>
+          </button>
         </header>
 
-        <p id="status" class="status" role="status">正在載入注音資料...</p>
-
-        <section class="panel-card" aria-labelledby="step-input">
-          <div class="section-heading">
-            <span class="step-mark">1</span>
-            <div>
-              <h2 id="step-input">輸入內容</h2>
-              <p>可選擇是否忽略換行與標點符號，其他符號會自動略過。</p>
+        <div class="panel-scroll">
+          <section class="panel-section" aria-label="輸入內容">
+            <div class="field">
+              <div class="field__head">
+                <label for="textInput">要練習的字詞</label>
+                <span class="field__hint">換行與標點可選擇忽略</span>
+              </div>
+              <textarea id="textInput" rows="3">五隻小狗想把貓咪叫來天橋上一起看魚</textarea>
             </div>
+
+            <div class="switch-row">
+              <label class="switch">
+                <input id="ignoreLineBreaksToggle" type="checkbox" checked>
+                <span>忽略換行</span>
+              </label>
+
+              <label class="switch">
+                <input id="ignorePunctuationToggle" type="checkbox" checked>
+                <span>忽略標點</span>
+              </label>
+            </div>
+
+            <div class="option-row" role="radiogroup" aria-labelledby="label-fill">
+              <span id="label-fill" class="option-row__label">填滿</span>
+              <div class="segmented fill-modes">
+                <label>
+                  <input type="radio" name="fill" value="none" checked>
+                  <span>不填滿</span>
+                </label>
+                <label>
+                  <input type="radio" name="fill" value="page">
+                  <span>填滿</span>
+                </label>
+                <label>
+                  <input type="radio" name="fill" value="left">
+                  <span>向左</span>
+                </label>
+                <label>
+                  <input type="radio" name="fill" value="down">
+                  <span>向下</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-section" aria-label="字帖樣式">
+            <div class="option-row" role="radiogroup" aria-labelledby="label-grid">
+              <span id="label-grid" class="option-row__label">格線</span>
+              <div class="segmented grid-modes">
+                <label>
+                  <input type="radio" name="grid" value="tian">
+                  <span>田字格</span>
+                </label>
+                <label>
+                  <input type="radio" name="grid" value="mi">
+                  <span>米字格</span>
+                </label>
+                <label>
+                  <input type="radio" name="grid" value="nine" checked>
+                  <span title="新式九宮格">九宮格</span>
+                </label>
+                <label>
+                  <input type="radio" name="grid" value="blank">
+                  <span>空白格</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="option-row" role="radiogroup" aria-labelledby="label-ink">
+              <span id="label-ink" class="option-row__label">字型</span>
+              <div class="segmented ink-modes">
+                <label>
+                  <input type="radio" name="ink" value="trace">
+                  <span>紅字</span>
+                </label>
+                <label>
+                  <input type="radio" name="ink" value="read">
+                  <span>黑字</span>
+                </label>
+                <label>
+                  <input type="radio" name="ink" value="gray" checked>
+                  <span>灰字</span>
+                </label>
+                <label>
+                  <input type="radio" name="ink" value="outline">
+                  <span>鏤空</span>
+                </label>
+                <label>
+                  <input type="radio" name="ink" value="hide">
+                  <span>空白</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="option-row" role="radiogroup" aria-labelledby="label-zhuyin">
+              <span id="label-zhuyin" class="option-row__label">注音</span>
+              <div class="segmented zhuyin-modes">
+                <label>
+                  <input type="radio" name="zhuyin" value="show" checked>
+                  <span>顯示</span>
+                </label>
+                <label>
+                  <input type="radio" name="zhuyin" value="box">
+                  <span>留白</span>
+                </label>
+                <label>
+                  <input type="radio" name="zhuyin" value="none">
+                  <span>不顯示</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="option-row">
+              <span class="option-row__label">版面</span>
+              <div class="control-grid">
+                <div class="stepper">
+                  <label for="columnCount">欄</label>
+                  <input id="columnCount" type="number" min="4" max="8" value="6">
+                  <button type="button" data-step-target="columnCount" data-step="-1" aria-label="減少每頁欄數">−</button>
+                  <button type="button" data-step-target="columnCount" data-step="1" aria-label="增加每頁欄數">+</button>
+                </div>
+                <div class="stepper">
+                  <label for="rowCount">列</label>
+                  <input id="rowCount" type="number" min="8" max="18" value="11">
+                  <button type="button" data-step-target="rowCount" data-step="-1" aria-label="減少每頁列數">−</button>
+                  <button type="button" data-step-target="rowCount" data-step="1" aria-label="增加每頁列數">+</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="panel-footer">
+          <button id="printButton" class="primary-button" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+            列印字帖
+          </button>
+          <div class="panel-footer__meta">
+            <span>只輸出右側 A4 字帖</span>
+            <button class="link-button" type="button" data-open-about>關於本站與授權</button>
           </div>
+        </footer>
+      </aside>
 
-          <label class="field">
-            <span>要練習的字詞</span>
-            <textarea id="textInput" rows="4">五隻小狗想把貓咪叫來天橋上一起看魚</textarea>
-          </label>
+      <section class="preview-stage" aria-label="練字帖預覽">
+        <div class="sheet-frame">
+          <div id="sheetFit" class="sheet-fit"></div>
+        </div>
+      </section>
+    </main>
 
-          <div class="switch-row">
-            <label class="switch">
-              <input id="ignoreLineBreaksToggle" type="checkbox" checked>
-              <span>忽略換行</span>
-            </label>
+    <dialog id="aboutDialog" class="reading-dialog about-dialog" aria-labelledby="aboutDialogTitle">
+      <div class="reading-dialog__panel">
+        <header class="reading-dialog__header">
+          <h2 id="aboutDialogTitle">關於本站</h2>
+          <form method="dialog">
+            <button class="icon-button" type="submit" aria-label="關閉關於本站視窗">×</button>
+          </form>
+        </header>
 
-            <label class="switch">
-              <input id="ignorePunctuationToggle" type="checkbox" checked>
-              <span>忽略標點</span>
-            </label>
-          </div>
-
-          <fieldset>
-            <legend>填滿頁面</legend>
-            <div class="segmented fill-modes">
-              <label>
-                <input type="radio" name="fill" value="none" checked>
-                <span>不填滿</span>
-              </label>
-              <label>
-                <input type="radio" name="fill" value="page">
-                <span>填滿頁面</span>
-              </label>
-              <label>
-                <input type="radio" name="fill" value="left">
-                <span>向左填滿</span>
-              </label>
-              <label>
-                <input type="radio" name="fill" value="down">
-                <span>向下填滿</span>
-              </label>
-            </div>
-          </fieldset>
-        </section>
-
-        <section class="panel-card" aria-labelledby="step-style">
-          <div class="section-heading">
-            <span class="step-mark">2</span>
-            <div>
-              <h2 id="step-style">調整字帖樣式</h2>
-              <p>設定會立即反映到右側 A4 預覽。</p>
-            </div>
-          </div>
-
-          <fieldset>
-            <legend>格線樣式</legend>
-            <div class="segmented grid-modes">
-              <label>
-                <input type="radio" name="grid" value="tian">
-                <span>田字格</span>
-              </label>
-              <label>
-                <input type="radio" name="grid" value="mi">
-                <span>米字格</span>
-              </label>
-              <label>
-                <input type="radio" name="grid" value="nine" checked>
-                <span>新式九宮格</span>
-              </label>
-              <label>
-                <input type="radio" name="grid" value="blank">
-                <span>空白格</span>
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>字型樣式</legend>
-            <div class="segmented ink-modes">
-              <label>
-                <input type="radio" name="ink" value="trace">
-                <span>紅字</span>
-              </label>
-              <label>
-                <input type="radio" name="ink" value="read">
-                <span>黑字</span>
-              </label>
-              <label>
-                <input type="radio" name="ink" value="gray" checked>
-                <span>灰字</span>
-              </label>
-              <label>
-                <input type="radio" name="ink" value="outline">
-                <span>鏤空</span>
-              </label>
-              <label>
-                <input type="radio" name="ink" value="hide">
-                <span>空白</span>
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>注音</legend>
-            <div class="segmented zhuyin-modes">
-              <label>
-                <input type="radio" name="zhuyin" value="show" checked>
-                <span>顯示</span>
-              </label>
-              <label>
-                <input type="radio" name="zhuyin" value="box">
-                <span>留白</span>
-              </label>
-              <label>
-                <input type="radio" name="zhuyin" value="none">
-                <span>不顯示</span>
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="control-grid">
-            <label class="field">
-              <span>每頁欄數</span>
-              <input id="columnCount" type="number" min="4" max="8" value="6">
-            </label>
-
-            <label class="field">
-              <span>每頁列數</span>
-              <input id="rowCount" type="number" min="8" max="18" value="11">
-            </label>
-          </div>
-        </section>
-
-        <section
-          class="panel-card"
-          aria-labelledby="step-print"
-        >
-          <div class="section-heading">
-            <span class="step-mark">3</span>
-            <div>
-              <h2 id="step-print">列印</h2>
-              <p>列印時只顯示右側 A4 字帖。</p>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button id="printButton" class="primary-button" type="button">列印</button>
-          </div>
-        </section>
-
-        <section class="panel-card about-card" aria-labelledby="about-site">
-          <div class="section-heading">
-            <span class="step-mark">i</span>
-            <div>
-              <h2 id="about-site">關於本站</h2>
-              <p>字帖字體使用中華民國教育部標準楷書，<br>注音位置遵從《國語注音符號手冊》。</p>
-            </div>
-          </div>
-
+        <div class="about-body">
+          <p>字帖字體使用中華民國教育部標準楷書，注音位置遵從《國語注音符號手冊》。</p>
           <p>
             作者：
             <a id="authorLink" href="https://hankchen.info/" target="_blank" rel="author">Hank Chen</a>
@@ -265,16 +272,9 @@
           <p>本網站原始碼採 MIT License。</p>
           <p>教育部標準楷書字型檔採創用 CC「姓名標示-禁止改作」授權；如需引用，請標示「中華民國教育部」。</p>
           <p>注音資料 phonic_table_Z.txt 來源為 ButTaiwan/bpmfvs，採 Apache License 2.0 授權。</p>
-        </section>
-      </aside>
-
-      <section class="preview-stage" aria-label="練字帖預覽">
-        <div class="sheet-frame">
-          <div id="sheetFit" class="sheet-fit"></div>
         </div>
-      </section>
-    </main>
-
+      </div>
+    </dialog>
     <dialog id="readingDialog" class="reading-dialog" aria-labelledby="readingDialogTitle">
       <div class="reading-dialog__panel">
         <header class="reading-dialog__header">
