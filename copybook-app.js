@@ -43,6 +43,7 @@ const dom = {
   readingChoices: document.querySelector("#readingChoices"),
   readingDialog: document.querySelector("#readingDialog"),
   readingDialogTitle: document.querySelector("#readingDialogTitle"),
+  aboutDialog: document.querySelector("#aboutDialog"),
   status: document.querySelector("#status"),
   sheetFit: document.querySelector("#sheetFit"),
 };
@@ -295,6 +296,12 @@ function addGuideLines(square) {
 }
 
 function updateStatus(missingChars) {
+  // 載入失敗或查不到注音時以警示色顯示，讓精簡後的狀態列仍然醒目。
+  dom.status.classList.toggle(
+    "is-warning",
+    Boolean(appState.dataError) || missingChars.length > 0,
+  );
+
   const polyphonicHint = "💡 點選多音字可依前後各 1 字上下文切換讀音。";
 
   if (appState.dataError) {
@@ -513,9 +520,40 @@ function bindEvents() {
       link_url: dom.authorLink.href,
     });
   });
+  bindStepperButtons();
+  bindAboutDialog();
   dom.sheetFit.addEventListener("click", handleGridClick);
   dom.sheetFit.addEventListener("keydown", handleGridKeydown);
   dom.readingChoices.addEventListener("click", handleReadingChoiceClick);
+}
+
+// − ＋ 按鈕在欄位的 min 與 max 之間加減 1，欄位無效時以 defaultValue 為基準。
+function bindStepperButtons() {
+  document.querySelectorAll("[data-step-target]").forEach((button) => {
+    const input = document.getElementById(button.dataset.stepTarget);
+    const step = Number.parseInt(button.dataset.step, 10);
+
+    button.addEventListener("click", () => {
+      const min = Number.parseInt(input.min, 10);
+      const max = Number.parseInt(input.max, 10);
+      const fallback = Number.parseInt(input.defaultValue, 10);
+      const current = clampNumber(input, min, max, fallback);
+
+      input.value = String(Math.max(min, Math.min(max, current + step)));
+      scheduleRender();
+    });
+  });
+}
+
+function bindAboutDialog() {
+  document.querySelectorAll("[data-open-about]").forEach((button) => {
+    button.addEventListener("click", () => dom.aboutDialog.showModal());
+  });
+
+  // 點擊視窗外的背景時關閉。
+  dom.aboutDialog.addEventListener("click", (event) => {
+    if (event.target === dom.aboutDialog) dom.aboutDialog.close();
+  });
 }
 
 function handleGridClick(event) {
