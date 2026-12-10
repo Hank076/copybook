@@ -295,50 +295,57 @@ function addGuideLines(square) {
   }
 }
 
-function updateStatus(missingChars) {
-  // 載入失敗或查不到注音時以警示色顯示，讓精簡後的狀態列仍然醒目。
-  dom.status.classList.toggle(
-    "is-warning",
-    Boolean(appState.dataError) || missingChars.length > 0,
-  );
+// 載入失敗或查不到注音時以警示色顯示，讓精簡後的狀態列仍然醒目。
+function setStatus(text, { warning = false } = {}) {
+  dom.status.textContent = text;
+  dom.status.classList.toggle("is-warning", warning);
+}
 
+function updateStatus(missingChars) {
   const polyphonicHint = "💡 點選多音字可依前後各 1 字上下文切換讀音。";
 
   if (appState.dataError) {
-    dom.status.textContent =
-      `注音資料載入失敗：${appState.dataError}。\n若直接用 file:// 開啟時失敗，請改用本機伺服器開啟。`;
+    setStatus(
+      `注音資料載入失敗：${appState.dataError}。\n若直接用 file:// 開啟時失敗，請改用本機伺服器開啟。`,
+      { warning: true },
+    );
     return;
   }
 
   if (!appState.dataReady) {
-    dom.status.textContent = "正在載入注音資料...";
+    setStatus("正在載入注音資料...");
     return;
   }
 
   if (missingChars.length > 0) {
     if (appState.additionalDataLoading) {
-      dom.status.textContent =
-        `正在補載其餘注音資料：${missingChars.join("、")}。`;
+      setStatus(`正在補載其餘注音資料：${missingChars.join("、")}。`);
       return;
     }
 
     if (appState.additionalDataError) {
-      dom.status.textContent =
-        `其餘注音資料載入失敗：${appState.additionalDataError}。\n查不到注音：${missingChars.join("、")}。\n${polyphonicHint}`;
+      setStatus(
+        `其餘注音資料載入失敗：${appState.additionalDataError}。\n查不到注音：${missingChars.join("、")}。\n${polyphonicHint}`,
+        { warning: true },
+      );
       return;
     }
 
-    dom.status.textContent =
-      `查不到注音：${missingChars.join("、")}。\n${polyphonicHint}`;
+    setStatus(`查不到注音：${missingChars.join("、")}。\n${polyphonicHint}`, {
+      warning: true,
+    });
     return;
   }
 
-  dom.status.textContent =
-    appState.lastSelection || polyphonicHint;
+  setStatus(appState.lastSelection || polyphonicHint);
 }
 
-function clampNumber(input, min, max, fallback) {
-  const value = Number.parseInt(input.value, 10);
+// 範圍與預設值以 HTML 欄位的 min、max、value 屬性為唯一來源。
+function clampNumber(input, value = Number.parseInt(input.value, 10)) {
+  const min = Number.parseInt(input.min, 10);
+  const max = Number.parseInt(input.max, 10);
+  const fallback = Number.parseInt(input.defaultValue, 10);
+
   return Math.max(min, Math.min(max, Number.isNaN(value) ? fallback : value));
 }
 
@@ -352,8 +359,8 @@ function readRenderSettings() {
   return {
     practiceTokens,
     practiceChars: practiceTokens.filter((token) => token !== LINE_BREAK),
-    columns: clampNumber(dom.columnCount, 4, 8, 6),
-    preferredRows: clampNumber(dom.rowCount, 8, 18, 11),
+    columns: clampNumber(dom.columnCount),
+    preferredRows: clampNumber(dom.rowCount),
     gridStyle: selectedValue("grid"),
     inkMode: selectedValue("ink"),
     zhuyinMode: selectedValue("zhuyin"),
@@ -521,38 +528,35 @@ function bindEvents() {
     });
   });
   bindStepperButtons();
-  bindAboutDialog();
+  bindDialogs();
   dom.sheetFit.addEventListener("click", handleGridClick);
   dom.sheetFit.addEventListener("keydown", handleGridKeydown);
   dom.readingChoices.addEventListener("click", handleReadingChoiceClick);
 }
 
-// − ＋ 按鈕在欄位的 min 與 max 之間加減 1，欄位無效時以 defaultValue 為基準。
+// − ＋ 按鈕在欄位範圍內加減，再觸發 input 事件，沿用欄位既有的重新渲染流程。
 function bindStepperButtons() {
   document.querySelectorAll("[data-step-target]").forEach((button) => {
     const input = document.getElementById(button.dataset.stepTarget);
     const step = Number.parseInt(button.dataset.step, 10);
 
     button.addEventListener("click", () => {
-      const min = Number.parseInt(input.min, 10);
-      const max = Number.parseInt(input.max, 10);
-      const fallback = Number.parseInt(input.defaultValue, 10);
-      const current = clampNumber(input, min, max, fallback);
-
-      input.value = String(Math.max(min, Math.min(max, current + step)));
-      scheduleRender();
+      input.value = String(clampNumber(input, clampNumber(input) + step));
+      input.dispatchEvent(new Event("input"));
     });
   });
 }
 
-function bindAboutDialog() {
+function bindDialogs() {
   document.querySelectorAll("[data-open-about]").forEach((button) => {
     button.addEventListener("click", () => dom.aboutDialog.showModal());
   });
 
-  // 點擊視窗外的背景時關閉。
-  dom.aboutDialog.addEventListener("click", (event) => {
-    if (event.target === dom.aboutDialog) dom.aboutDialog.close();
+  // 所有視窗點擊背景時都關閉；視窗本身沒有 padding，點到 dialog 元素就是點到背景。
+  document.querySelectorAll("dialog").forEach((dialog) => {
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
   });
 }
 
